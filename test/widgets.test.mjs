@@ -17,6 +17,17 @@ test('cronometru: format, timp rămas (ceas de perete, nu contor), limitele minu
   assert.equal(timer.clampTotal(500, 500), (99 * 60 + 59) * 1000, 'plafon 99:59'); assert.equal(timer.clampTotal('x', null), 1000); assert.equal(timer.clampTotal(-3, -9), 1000);
 });
 
+test('cronometru: corecția ±1 min păstrează starea, nu iese din 0..99:59 și crește totalul când e depășit', () => {
+  var r = timer.adjust({ run: true, left: 30_000, total: 60_000, at: 1000 }, 60_000, 11_000);
+  assert.deepEqual(r, { run: true, left: 80_000, total: 80_000, at: 11_000 }, 'rulează: 20 s rămase + 60 s');
+  assert.equal(timer.adjust({ run: false, left: 90_000, total: 120_000, at: 0 }, -60_000, 5).left, 30_000);
+  var z = timer.adjust({ run: true, left: 20_000, total: 60_000, at: 0 }, -60_000, 5000);
+  assert.equal(z.left, 0); assert.equal(z.run, false, 'ajunge la 0 → se oprește'); assert.equal(z.total, 60_000);
+  assert.equal(timer.adjust({ run: false, left: (99 * 60 + 30) * 1000, total: 60_000, at: 0 }, 60_000, 0).left, (99 * 60 + 59) * 1000, 'plafon 99:59');
+  assert.equal(timer.adjust({ run: false, left: 5000, total: 60_000, at: 0 }, NaN, 0).left, 5000);
+  ['en', 'ro', 'fr', 'de', 'es', 'it', 'hu', 'pt'].forEach((l) => ['plus', 'minus', 'plusA', 'minusA'].forEach((k) => assert.ok(timer.strings[l][k], l + ':' + k)));
+});
+
 test('sondaj: numărare ignoră voturile din afara variantelor; CSV cu ghilimele corecte', () => {
   assert.deepEqual(poll.tallyVotes(3, { a: 0, b: 2, c: 2, d: 7, e: -1 }), [1, 0, 2]);
   assert.deepEqual(poll.tallyVotes(2, {}), [0, 0]);

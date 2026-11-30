@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [SemVer](htt
 
 ## [Unreleased]
 
+### Added
+- Timer widget: “−1 min” / “+1 min” buttons for the host (also while running); the remaining time stays between 0 and 99:59 and the progress bar total grows if exceeded. Labels in all eight languages (non-Romanian wording AI-assisted). Pure function `adjust` tested in `test/widgets.test.mjs`.
+
+### Fixed
+- `src/app.json` date aligned with the documentation (2026-11-22) so the build check and the documentation test pass again (they were failing before this change).
+
 ## [0.2.1] - 2026-11-20
 
 ### Changed
