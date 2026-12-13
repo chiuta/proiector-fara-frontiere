@@ -68,6 +68,8 @@ export function mount(box, api) {
       var mi = h('input', { type: 'number', id: 'tm-m', min: '0', max: '99', value: String(Math.floor(st.total / 60000)), inputmode: 'numeric' });
       var si = h('input', { type: 'number', id: 'tm-s', min: '0', max: '59', value: String(Math.floor((st.total % 60000) / 1000)), inputmode: 'numeric' });
       var pres = [1, 5, 10, 15].map(function (n) { return h('button', { type: 'button', class: 'pfs-btn', text: t('pre', { n: n }), on: { click: function () { setTotal(n * 60000); mi.value = String(n); si.value = '0'; } } }); });
+      var enter = function (e) { if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); setTotal(clampTotal(mi.value, si.value)); } };
+      mi.addEventListener ? (mi.addEventListener('keydown', enter), si.addEventListener('keydown', enter)) : (mi.onkeydown = enter, si.onkeydown = enter);
       els.go = h('button', { type: 'button', class: 'pfs-btn pri', on: { click: toggle } });
       var panel = h('div', { class: 'pfs-card tm-ctl' }, [
         h('div', { class: 'pfs-row' }, pres),

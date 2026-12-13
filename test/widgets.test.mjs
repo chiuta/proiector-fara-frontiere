@@ -108,3 +108,22 @@ test('quiz · textele din exemplu și din ghid se citesc la fel în toate format
   const c = quiz.parseQuiz('question,a,b,c,answer,explain,time\nQ1,a,b,c,B,E,10').quiz.questions[0];
   assert.deepEqual(t, j); assert.deepEqual(c, j);
 });
+
+test('cronometru: Enter în câmpurile minute/secunde aplică timpul (gazdă)', () => {
+  const mk = (tag, attrs) => { const el = { tag, attrs: attrs || {}, ls: {}, value: (attrs && attrs.value) || '', style: {}, children: [], className: '', textContent: '',
+    addEventListener(n, f) { this.ls[n] = f; }, appendChild(c) { this.children.push(c); } }; return el; };
+  const all = [];
+  const h = (tag, attrs, kids) => { const el = mk(tag, attrs); all.push(el); (kids || []).forEach((k) => el.appendChild(k)); if (attrs && attrs.on) Object.keys(attrs.on).forEach((n) => el.addEventListener(n, attrs.on[n])); return el; };
+  const states = [];
+  const api = { h, t: (k) => k, role: 'host', setState: (x) => states.push(x), announce() {}, on() {}, state: null };
+  timer.mount(mk('div'), api);
+  const mi = all.find((e) => e.attrs.id === 'tm-m'), si = all.find((e) => e.attrs.id === 'tm-s');
+  mi.value = '2'; si.value = '30';
+  let prevented = false;
+  mi.ls.keydown({ key: 'Enter', preventDefault() { prevented = true; } });
+  assert.ok(prevented);
+  assert.equal(states.at(-1).total, 150_000);
+  si.value = '5'; si.ls.keydown({ key: 'a' });
+  assert.equal(states.at(-1).total, 150_000, 'alte taste nu fac nimic');
+  timer.unmount();
+});
