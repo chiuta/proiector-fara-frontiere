@@ -14,13 +14,13 @@
     "WebGL"
   ],
   "storageKeys": [],
-  "sizeBytes": 729952,
-  "sha256": "6c3f5b76b34efbfd433a3a6d8d5886b7c5b68d1a8b240b81e9bf497fc84d2996",
+  "sizeBytes": 729945,
+  "sha256": "db7afd5dd095b2eece89394c291f56e7bc583c46aaf3786dc08885cf6f014c38",
   "csp": {
     "present": true,
     "directives": {
       "default-src": "'none'",
-      "script-src": "sha256×12",
+      "script-src": "sha256×13",
       "style-src": "sha256×4",
       "img-src": "'self' data:",
       "base-uri": "'none'",
