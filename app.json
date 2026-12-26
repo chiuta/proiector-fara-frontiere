@@ -2,8 +2,8 @@
   "schema": 1,
   "slug": "proiector-fara-frontiere",
   "name": "Proiector fără frontiere — Turn classroom phones into a shared screen over local WebRTC — no server, with plugin widgets",
-  "version": "0.2.1",
-  "updated": "2026-11-22",
+  "version": "0.3.0",
+  "updated": "2026-12-26",
   "description": "Turn classroom phones into a shared screen over local WebRTC — no server, with plugin widgets",
   "egress": [],
   "permissions": [
@@ -14,8 +14,8 @@
     "WebGL"
   ],
   "storageKeys": [],
-  "sizeBytes": 729945,
-  "sha256": "db7afd5dd095b2eece89394c291f56e7bc583c46aaf3786dc08885cf6f014c38",
+  "sizeBytes": 731945,
+  "sha256": "98caf0777b3795f8ecd0caf6fc9b6c68f05d00b7e373e85b91481848dc0c2848",
   "csp": {
     "present": true,
     "directives": {
