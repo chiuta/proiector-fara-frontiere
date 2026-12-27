@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) · [Română](CONTRIBUTING.ro.md) · [Français](CONTRIBUTING.fr.md) · [Italiano](CONTRIBUTING.it.md) · **Español** · [Português](CONTRIBUTING.pt.md) · [Deutsch](CONTRIBUTING.de.md) · [Magyar](CONTRIBUTING.hu.md)
 
-Versión: 0.3.0 · Última actualización: 2026-12-26
+Versión: 0.3.1 · Última actualización: 2026-12-27
 
 1. Haz un fork de este repositorio.
 2. Copia `data/widgets/example.json` en `data/widgets/<id>.json` y edítalo (esquema en `schema.json`), y luego ejecuta `python scripts/validate.py`.

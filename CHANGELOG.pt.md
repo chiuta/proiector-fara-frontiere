@@ -6,6 +6,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [SemVer](ht
 
 ## [Não lançado]
 
+## [0.3.1] - 2026-12-27
+
+- Repară: schimbarea/închiderea activității cere confirmare când are date
+- fff-kit 1.8.5: a barra de zoom já não tapa controlos; anular uma importação e sincronizar já não perdem dados.
+
 ## [0.3.0] - 2026-12-26
 
 ### Alterado
