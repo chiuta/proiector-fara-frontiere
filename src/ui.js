@@ -9,7 +9,7 @@ function appVer() { return (window.APP && window.APP.version) || ''; }
 var pf = {
   lang: 'en', card: null, live: null, els: {}, role: null, name: '', cid: '', hc: false, xl: false,
   roster: null, recs: {}, me: null, gpeers: [], session: null, lost: false, weak: false,
-  active: null, stage: null, instance: 0, relay: null, toastT: null, helloT: null, hiT: null, endT: null, hideSide: false, lookOpen: false, themeJ: '', themeMq: null, endSure: false, wakeOn: false, wake: null, hidden: [], prevFocus: null, msg: ''
+  active: null, stage: null, instance: 0, relay: null, toastT: null, helloT: null, hiT: null, endT: null, hideSide: false, lookOpen: false, themeJ: '', themeMq: null, endSure: false, dropSure: null, dropT: null, wakeOn: false, wake: null, hidden: [], prevFocus: null, msg: ''
 };
 
 /* ---------- ajutoare ---------- */
@@ -170,6 +170,7 @@ function fromWidget(st, m) {
     if (!st.up.take(now)) return;
     var r = parseJson(m.j, st.budget.bytes);
     if (!r.ok || typeof m.to !== 'string' || m.to.length > 12) return;
+    st.dirty = true;
     if (amHost()) {
       var env = { t: 'w', w: st.w, n: st.n, f: 'h', j: m.j };
       if (m.to === 'all') broadcast(env);
@@ -179,6 +180,7 @@ function fromWidget(st, m) {
     if (!amHost()) return;
     var s = parseJson(m.j, LIMITS.state);
     if (!s.ok) return;
+    st.dirty = true;
     st.state = s.v; st.stateJ = m.j;   // starea locală și cea trimisă celor care intră mai târziu se actualizează imediat; difuzarea e limitată la LIMITS.stateEveryMs, cu ultima valoare garantat livrată
     var wait = st.wsAt + LIMITS.stateEveryMs - now;
     if (wait <= 0) { st.wsAt = now; broadcast({ t: 'ws', w: st.w, n: st.n, j: m.j }); }
@@ -303,6 +305,7 @@ function phoneWidgetMsg(rec, peer, m) {
   if (!rec.bucket || !rec.bucket.take(now)) return;
   var route = routeFromGuest(m.to, rec.id, hereIds());
   if (route.drop) return;
+  st.dirty = true;
   if (route.host) toWidget(st, { t: 'msg', f: { id: peer.id, name: peer.name, color: peer.color, role: 'guest' }, j: m.j });
   if (route.to.length) {
     var out = { t: 'w', w: st.w, n: st.n, f: peer.id, j: m.j };
@@ -320,17 +323,29 @@ function phoneGone(rec) {
 function removePhone(id) { var rec = pf.recs[id]; if (rec && rec.session) { rec.session.send({ t: 'bye', why: 'removed' }); setTimeout(function () { rec.session.close('local'); }, 200); } }
 function lockPhone(id, on) { pf.roster.setLocked(id, on); pushRoster(); }
 function lockAll(on) { pf.roster.setLockAll(on); pushRoster(); renderLive(true); }
+/* activitatea în curs are date (bilețele, voturi, scoruri): primul clic doar avertizează */
+function dropOk(key) {
+  if (pf.stage && pf.stage.dirty && pf.dropSure !== key) {
+    pf.dropSure = key; renderSide();
+    clearTimeout(pf.dropT);
+    pf.dropT = setTimeout(function () { pf.dropSure = null; if (amHost()) renderSide(); }, 4000);
+    return false;
+  }
+  clearTimeout(pf.dropT); pf.dropSure = null;
+  return true;
+}
 function openActivity(wid) {
   if (!amHost() || !DATA[wid]) return;
   var cp = checkPerms(DATA[wid].permissions);
   if (!cp.ok) { toast(Tf('err_perm', [wName(DATA[wid])])); return; }
+  if (!dropOk(wid)) return;
   pf.instance += 1;
   pf.active = { w: wid, n: pf.instance };
   if (!openStage(wid, pf.instance)) { pf.active = null; return; }
   broadcast({ t: 'open', w: wid, n: pf.instance });
 }
 function closeActivity() {
-  if (!amHost()) return;
+  if (!amHost() || !dropOk('close')) return;
   pf.active = null; closeStage();
   broadcast({ t: 'close' });
 }
@@ -565,8 +580,8 @@ function renderSide() {
     widgetList().forEach(function (d) {
       var on = !!(pf.active && pf.active.w === d.id), ok = checkPerms(d.permissions).ok, nm = wName(d), btn;
       if (!ok) btn = tbtn(Tf('err_perm', [nm]), { fid: 'a-' + d.id, disabled: true });
-      else if (on) btn = tbtn(T('act_close'), { fid: 'a-' + d.id, label: T('act_close') + ': ' + nm, click: closeActivity });
-      else btn = tbtn(T('act_open'), { cls: 'pf-pri', fid: 'a-' + d.id, label: T('act_open') + ': ' + nm, click: function () { openActivity(d.id); } });
+      else if (on) btn = tbtn(pf.dropSure === 'close' ? T('drop_sure') : T('act_close'), { fid: 'a-' + d.id, label: (pf.dropSure === 'close' ? T('drop_sure') : T('act_close')) + ': ' + nm, click: closeActivity });
+      else btn = tbtn(pf.dropSure === d.id ? T('drop_sure') : T('act_open'), { cls: 'pf-pri', fid: 'a-' + d.id, label: (pf.dropSure === d.id ? T('drop_sure') : T('act_open')) + ': ' + nm, click: function () { openActivity(d.id); } });
       ul.appendChild(h('li', { class: 'pf-act' + (on ? ' on' : ''), 'aria-current': on ? 'true' : null }, [
         h('strong', { class: 'pf-actn', text: nm }), h('span', { class: 'pf-actd', text: wDesc(d) }),
         ok ? h('span', { class: 'pf-actp', text: Tf('perms', [permText(d)]) }) : null, btn
